@@ -94,9 +94,9 @@ function copyTrainingReminder(id){
 }
 
 function exportSquadCsv(){
-  const columns=['Player','Jersey number','Positions','Availability','Appearances','Goals','Assists','Average rating'];
+  const columns=['Player','Jersey number','Positions','Availability','Fitness status','Expected return','Fitness notes','Appearances','Goals','Assists','Average rating'];
   const safe=value=>{let text=String(value??'');if(/^[\s]*[=+@-]/.test(text))text="'"+text;return `"${text.replace(/"/g,'""')}"`};
-  const rows=[columns,...state.players.map(p=>[p.name,p.number,positionText(p),p.avail==='yes'?'Available':p.avail==='no'?'Unavailable':'Not responded',p.apps,p.goals,p.assists,Number(p.rating||0).toFixed(1)])];
+  const rows=[columns,...state.players.map(p=>[p.name,p.number,positionText(p),p.avail==='yes'?'Available':p.avail==='no'?'Unavailable':'Not responded',fitnessStatusText(p),p.fitness?.returnDate||'',p.fitness?.notes||'',p.apps,p.goals,p.assists,Number(p.rating||0).toFixed(1)])];
   const csv='\ufeff'+rows.map(row=>row.map(safe).join(',')).join('\r\n');
   const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
   const link=document.createElement('a');link.href=url;link.download=`${(state.club||'touchline').toLowerCase().replace(/[^a-z0-9]+/g,'-')}-squad.csv`;document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('Squad report downloaded');
@@ -135,4 +135,96 @@ function applyLineupPreset(id){
   for(const [slot,playerId] of Object.entries(preset.assignments||{}))if(ids.includes(+playerId))state.lineupAssignments[slot]=+playerId;
   state.lineupPositions=structuredClone(preset.positions||{});state.lineupKit=preset.kit==='away'?'away':'home';
   save();render();toast(`Loaded lineup: ${preset.name}`);
+}
+
+function fitnessStatusText(p){
+  const status=p?.fitness?.status||'fit';
+  return status==='injured'?'INJURED':status==='suspended'?'SUSPENDED':'FIT';
+}
+
+function matchChronology(a,b){
+  const dateA=Date.parse(a?.date||''),dateB=Date.parse(b?.date||'');
+  if(Number.isFinite(dateA)&&Number.isFinite(dateB)&&dateA!==dateB)return dateA-dateB;
+  const idA=parseInt(String(a?.id||'').replace(/\D/g,''),10)||0,idB=parseInt(String(b?.id||'').replace(/\D/g,''),10)||0;
+  return idA-idB;
+}
+
+function editPlayerFitness(id){
+  const p=player(id);if(!p)return;
+  const fitness=p.fitness||{status:'fit',returnDate:'',notes:''};
+  const modal=$('#modal');
+  modal.innerHTML=`<section class="substitution-modal fitness-modal" role="dialog" aria-modal="true" aria-labelledby="fitnessTitle"><button class="image-preview-close" onclick="closePreview()" aria-label="Close">×</button><div class="eyebrow">PLAYER WELFARE</div><h2 id="fitnessTitle">${esc(p.name)}</h2><p>Fitness status controls whether this player can be selected for the lineup.</p><div class="field"><label for="fitnessStatus">MATCH STATUS</label><select id="fitnessStatus"><option value="fit" ${fitness.status==='fit'||!fitness.status?'selected':''}>Fit and available for selection</option><option value="injured" ${fitness.status==='injured'?'selected':''}>Injured</option><option value="suspended" ${fitness.status==='suspended'?'selected':''}>Suspended</option></select></div><div class="field"><label for="fitnessReturnDate">EXPECTED RETURN DATE</label><input id="fitnessReturnDate" type="date" value="${esc(fitness.returnDate||'')}"></div><div class="field"><label for="fitnessNotes">WELFARE NOTES</label><textarea id="fitnessNotes" rows="3" maxlength="240" placeholder="Add a short team note">${esc(fitness.notes||'')}</textarea></div><div class="modal-actions"><button class="btn btn-light" onclick="closePreview()">Cancel</button><button class="btn btn-dark" onclick="savePlayerFitness(${p.id})">Save player status</button></div></section>`;
+  modal.classList.add('open');
+}
+
+function savePlayerFitness(id){
+  const p=player(id);if(!p)return;
+  p.fitness={status:['injured','suspended'].includes($('#fitnessStatus')?.value)?$('#fitnessStatus').value:'fit',returnDate:$('#fitnessReturnDate')?.value||'',notes:$('#fitnessNotes')?.value.trim()||''};
+  save();closePreview();render();toast(`${p.name}: ${fitnessStatusText(p).toLowerCase()}`);
+}
+
+function bestFitScore(p,slot){
+  const role=String(slot.label||'').toUpperCase();
+  const aliases={GK:['GOALKEEPER','GK'],LB:['LEFT BACK','LB'],LWB:['LEFT WING-BACK','LEFT WING BACK','LWB'],CB:['CENTRE BACK','CENTER BACK','CB'],LCB:['CENTRE BACK','CENTER BACK','CB'],RCB:['CENTRE BACK','CENTER BACK','CB'],RB:['RIGHT BACK','RB'],RWB:['RIGHT WING-BACK','RIGHT WING BACK','RWB'],DM:['DEFENSIVE MIDFIELDER','HOLDING MIDFIELDER','CDM','DM'],CDM:['DEFENSIVE MIDFIELDER','HOLDING MIDFIELDER','CDM','DM'],CM:['CENTRAL MIDFIELDER','CENTRAL MID','CM'],LCM:['CENTRAL MIDFIELDER','CENTRAL MID','CM'],RCM:['CENTRAL MIDFIELDER','CENTRAL MID','CM'],AM:['ATTACKING MIDFIELDER','ATTACKING MID','CAM','AM'],CAM:['ATTACKING MIDFIELDER','ATTACKING MID','CAM','AM'],LM:['LEFT MIDFIELDER','LEFT MID','LEFT WINGER','WINGER','LM'],RM:['RIGHT MIDFIELDER','RIGHT MID','RIGHT WINGER','WINGER','RM'],LW:['LEFT WINGER','LEFT WING','WINGER','FORWARD'],RW:['RIGHT WINGER','RIGHT WING','WINGER','FORWARD'],ST:['STRIKER','CENTRE FORWARD','CENTER FORWARD','FORWARD','ST'],CF:['CENTRE FORWARD','CENTER FORWARD','FORWARD','STRIKER'],FW:['FORWARD','STRIKER','CENTRE FORWARD','CENTER FORWARD']};
+  const wanted=aliases[role]||[role];
+  const positions=(Array.isArray(p.positions)&&p.positions.length?p.positions:[p.pos||'']).map(value=>String(value).toUpperCase());
+  for(let index=0;index<positions.length;index++)if(wanted.some(term=>positions[index]===term||positions[index].includes(term)||term.includes(positions[index])))return index===0?4:3;
+  if(wanted.some(term=>positions.some(position=>position.includes('MIDFIELDER')&&term.includes('MID'))))return 1;
+  return 0;
+}
+
+function autoBuildBestFitXI(){
+  const count=formatCount();
+  if(!formationsForCount(count).includes(state.formation))state.formation=recommendedFormation(count);
+  state.lineupPositions={};
+  const slots=formationSlots();
+  let available=state.players.filter(p=>!isUnavailableFromLineup(p));
+  const orderedSlots=slots.slice().sort((a,b)=>{
+    const optionsA=available.filter(p=>bestFitScore(p,a)>0).length;
+    const optionsB=available.filter(p=>bestFitScore(p,b)>0).length;
+    return optionsA-optionsB||(a.label==='GK'?-1:b.label==='GK'?1:0);
+  });
+  const assignments={};
+  for(const slot of orderedSlots){
+    if(!available.length)break;
+    available.sort((a,b)=>{
+      const score=p=>bestFitScore(p,slot)*20+(Number(p.rating)||7)+Math.min(12,Number(p.apps)||0)*.03;
+      return score(b)-score(a)||a.name.localeCompare(b.name);
+    });
+    const selected=available.shift();assignments[slot.id]=selected.id;
+  }
+  state.lineupAssignments=assignments;
+  state.lineupIds=slots.map(slot=>assignments[slot.id]).filter(Boolean);
+  if(!state.lineupIds.length){toast('No match-ready players are available');return}
+  save();render();
+  const short=state.lineupIds.length<count?` · ${state.lineupIds.length} of ${count} positions filled`:'';
+  toast(`Best-fit lineup built${short}`);
+}
+
+function renderSeasonAnalytics(matches){
+  const ordered=[...(matches||[])].sort(matchChronology);
+  const played=ordered.length;
+  const wins=ordered.filter(m=>m.result==='W').length;
+  const draws=ordered.filter(m=>m.result==='D').length;
+  const goalsFor=ordered.reduce((sum,m)=>sum+(Number(m.home)||0),0);
+  const goalsAgainst=ordered.reduce((sum,m)=>sum+(Number(m.away)||0),0);
+  const cleanSheets=ordered.filter(m=>Number(m.away)===0).length;
+  const lastFive=ordered.slice(-5);
+  const form=lastFive.map(m=>`<span class="form-chip ${m.result==='W'?'win':m.result==='D'?'draw':'loss'}" title="${esc(m.opponent)} · ${esc(m.home)}-${esc(m.away)}">${m.result==='W'?'W':m.result==='D'?'D':'L'}</span>`).join('')||'<span class="muted">No results yet</span>';
+  const cumulative=[];let points=0;for(const match of ordered){points+=match.result==='W'?3:match.result==='D'?1:0;cumulative.push(points)}
+  const recent=cumulative.slice(-10),maxPoints=Math.max(3,...recent),coords=recent.map((value,index)=>({x:recent.length===1?320:36+index*(568/(recent.length-1)),y:146-value/maxPoints*110,value}));
+  const path=coords.map((point,index)=>`${index?'L':'M'} ${point.x} ${point.y}`).join(' ');
+  const chart=played?`<svg class="season-chart" viewBox="0 0 640 190" role="img" aria-label="Cumulative league points over the season"><path class="chart-gridline" d="M36 36H604 M36 91H604 M36 146H604"/><path class="chart-line" d="${path}"/>${coords.map((point,index)=>`<circle class="chart-dot" cx="${point.x}" cy="${point.y}" r="4"><title>Match ${Math.max(1,played-coords.length+index+1)}: ${point.value} points</title></circle>`).join('')}<text x="36" y="176">MATCH ${Math.max(1,played-coords.length+1)}</text><text x="604" y="176" text-anchor="end">MATCH ${played}</text><text x="36" y="26">${points} SEASON POINTS</text></svg>`:'<div class="analytics-empty">Finish matches to build your season trend.</div>';
+  const rate=played?Math.round(wins/played*100):0;
+  const average=played?(goalsFor/played).toFixed(1):'0.0';
+  return `<section class="panel season-analytics"><div class="analytics-heading"><div><span class="eyebrow">SEASON INTELLIGENCE</span><h2>Performance at a glance</h2><p class="muted">A rolling view of results and team output across ${played} matches.</p></div><div class="form-run"><span class="eyebrow">LAST FIVE</span><div>${form}</div></div></div><div class="analytics-metrics"><article><span>WIN RATE</span><strong>${rate}<small>%</small></strong><small>${wins} wins · ${draws} draws · ${played-wins-draws} losses</small></article><article><span>GOALS PER MATCH</span><strong>${average}</strong><small>${goalsFor} for · ${goalsAgainst} against</small></article><article><span>CLEAN SHEETS</span><strong>${cleanSheets}</strong><small>${played?Math.round(cleanSheets/played*100):0}% of matches</small></article><article><span>POINTS</span><strong>${points}</strong><small>3 for a win · 1 for a draw</small></article></div><div class="analytics-chart-wrap"><div><strong>Season form</strong><small>Cumulative points · last 10 matches</small></div>${chart}</div></section>`;
+}
+
+function exportMatchHistoryCsv(){
+  const ordered=[...(state.history||[])].sort(matchChronology);
+  if(!ordered.length){toast('There are no finished matches to export yet');return}
+  const cell=value=>{let text=String(value??'');if(/^[\s]*[=+@-]/.test(text))text="'"+text;return `"${text.replace(/"/g,'""')}"`};
+  const rows=[['Date','Club','Opponent','Competition','Format','Goals for','Goals against','Result','Team rating'],...ordered.map(m=>[m.date,state.club,m.opponent,m.competition,m.format,m.home,m.away,m.result,m.rating??''])];
+  const content='\ufeff'+rows.map(row=>row.map(cell).join(',')).join('\r\n');
+  const url=URL.createObjectURL(new Blob([content],{type:'text/csv;charset=utf-8'}));const link=document.createElement('a');link.href=url;link.download=`${(state.club||'touchline').toLowerCase().replace(/[^a-z0-9]+/g,'-')}-match-history.csv`;document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('Season match report downloaded');
 }
