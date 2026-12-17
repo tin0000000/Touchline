@@ -1,5 +1,5 @@
-const CACHE_NAME = 'touchline-v49';
-const APP_SHELL = ['./', './index.html', './features.js', './manifest.webmanifest', './icons/touchline.svg', './assets/kit-flat-template.png', './assets/shirt-front-template.png'];
+const CACHE_NAME = 'touchline-v50';
+const APP_SHELL = ['./', './index.html', './features.js', './poster-studio.js', './poster-studio.css', './manifest.webmanifest', './icons/touchline.svg', './assets/kit-flat-template.png', './assets/shirt-front-template.png'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL)));
   self.skipWaiting();

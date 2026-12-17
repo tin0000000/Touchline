@@ -1,0 +1,51 @@
+/* Lineup and poster studio refresh */
+.lineup-subnav{background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow);padding:12px 14px}
+.lineup-subnav .drag-hint{flex:1 1 220px;line-height:1.5}
+.lineup-picker .panel-head{align-items:flex-start}
+.lineup-pick-grid{max-height:410px;overflow:auto;overscroll-behavior:contain;padding:2px 5px 2px 1px;scrollbar-color:color-mix(in srgb,var(--club-primary) 60%,#9ca99b) transparent}
+.lineup-pick:focus-visible,.social-export-option:focus-visible{outline:3px solid var(--focus-ring);outline-offset:2px}
+.poster-editor{position:relative;gap:12px;padding:16px;background:linear-gradient(120deg,var(--surface-raised),color-mix(in srgb,var(--club-primary) 8%,var(--surface)));border-color:color-mix(in srgb,var(--club-primary) 30%,var(--line));box-shadow:var(--shadow)}
+.poster-editor-copy{gap:5px;max-width:none}
+.poster-editor-copy .eyebrow{color:color-mix(in srgb,var(--club-primary) 45%,var(--muted));font-size:9px}
+.poster-editor-copy strong{font-size:14px}
+.poster-editor-copy small{font-size:10px;line-height:1.45;max-width:430px}
+.poster-editor select{min-height:42px;background:var(--surface);color:var(--ink);border-color:var(--line);font-size:11px}
+.poster-thumb{width:48px;height:58px;border:1px solid color-mix(in srgb,var(--club-primary) 28%,transparent);border-radius:11px}
+.poster-preview-btn{min-height:42px}
+.poster-assets{background:var(--surface-raised);border-color:var(--line);box-shadow:var(--shadow)}
+.poster-assets-head small{max-width:520px;line-height:1.5}
+.poster-studio-modal{width:min(720px,100%);padding:24px;max-height:min(90dvh,900px);overflow:auto}
+.poster-studio-modal h2{margin:7px 0 5px;font:800 23px Manrope;letter-spacing:-.035em}
+.poster-studio-modal>p{margin:0;color:var(--muted);font-size:12px;line-height:1.55;max-width:560px}
+.poster-studio-section{display:grid;grid-template-columns:minmax(150px,.7fr) minmax(0,1.3fr);align-items:start;gap:14px;margin-top:16px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--surface-soft)}
+.poster-studio-section>div:first-child{display:grid;gap:6px;padding:3px 0}
+.poster-studio-section>div:first-child strong{font:800 13px Manrope;color:var(--ink)}
+.poster-studio-section>div:first-child small{font-size:10px;line-height:1.5;color:var(--muted)}
+.poster-studio-section .social-export-options{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0}
+.poster-studio-modal .social-export-option{min-height:70px;align-content:center;padding:11px 12px;background:var(--surface-raised);border-radius:11px;transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease}
+.poster-studio-modal .social-export-option:hover{transform:translateY(-1px);box-shadow:var(--shadow-raised)}
+.poster-studio-modal .social-export-option strong{font-size:12px}
+.poster-studio-modal .social-export-option small{font-size:9px;line-height:1.4;overflow-wrap:anywhere}
+.dark-mode .poster-editor,.dark-mode .poster-assets{background:var(--surface-raised);border-color:var(--line)}
+.dark-mode .poster-studio-section{background:var(--surface-soft);border-color:var(--line)}
+.image-preview-modal{width:min(960px,100%)}
+.image-preview-modal img{object-fit:contain;object-position:center;background:#101b15}
+@media(max-width:700px){
+  .lineup-picker .panel-head{gap:10px}
+  .lineup-pick-grid{max-height:350px}
+  .poster-editor{align-items:stretch}
+  .poster-editor-copy{flex-basis:100%;min-width:0}
+  .poster-editor select{min-width:0;flex:1 1 145px}
+  .poster-editor .poster-upload,.poster-editor .poster-preview-btn{flex:1 1 145px;min-height:44px}
+  .poster-studio-modal{padding:20px 16px}
+  .poster-studio-section{grid-template-columns:minmax(0,1fr);gap:10px;padding:12px}
+  .poster-studio-section .social-export-options{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:480px){
+  .poster-studio-modal .social-export-options,.poster-studio-section .social-export-options{grid-template-columns:minmax(0,1fr)}
+  .poster-studio-modal .social-export-option{min-height:62px}
+  .poster-assets-head{align-items:flex-start;flex-direction:column}
+  .poster-overlay-item{grid-template-columns:36px minmax(55px,1fr) 100px 28px;gap:6px}
+  .poster-editor .poster-preview-btn{flex-basis:100%}
+}
+@media(prefers-reduced-motion:reduce){.poster-studio-modal .social-export-option{transition:none}}
