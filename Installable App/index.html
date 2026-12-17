@@ -267,6 +267,104 @@ body{min-width:320px;overflow-x:clip}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.mobile-bar{scroll-behavior:auto}}
 
+/* Premium clubhouse visual system. */
+:root{--surface:#fff;--surface-raised:#fff;--surface-soft:#f5f7f1;--line:#e3e9df;--muted:#718077;--shadow:0 18px 44px #15332112;--shadow-raised:0 12px 30px #15332118;--focus-ring:color-mix(in srgb,var(--club-primary) 65%,#1684d8)}
+body{background:radial-gradient(ellipse at 92% 0,color-mix(in srgb,var(--club-primary) 8%,transparent),transparent 34rem),var(--paper);color:var(--ink);letter-spacing:.005em}
+body.dark-mode{--surface:#121f18;--surface-raised:#18271f;--surface-soft:#1a2b21;--line:#2a4033;--muted:#a7b5aa;--shadow:0 18px 46px #0005;--shadow-raised:0 12px 32px #0006;--focus-ring:color-mix(in srgb,var(--club-primary) 70%,#68b8f2);background:radial-gradient(ellipse at 90% 0,#bddf5510,transparent 36rem),#0b1510}
+.shell{background:transparent}
+.sidebar{background:linear-gradient(180deg,#14251e 0%,#102019 100%);border-right:1px solid #ffffff0a}
+.brand{padding-bottom:28px}
+.brand-mark{box-shadow:0 5px 16px color-mix(in srgb,var(--club-primary) 25%,transparent)}
+.nav{gap:6px}
+.nav button{position:relative;min-height:45px;overflow:hidden;color:#aebbb1;transition:background-color .18s ease,color .18s ease,transform .18s ease}
+.nav button:hover{background:#ffffff10;transform:translateX(2px)}
+.nav button.active{background:linear-gradient(100deg,color-mix(in srgb,var(--club-primary) 19%,#ffffff0a),#ffffff0c);box-shadow:inset 3px 0 var(--club-primary);color:#fff}
+.nav button.active .nav-icon{color:var(--club-primary)}
+.team-switch{border-color:#ffffff1c;background:#ffffff0a;transition:background-color .18s ease,border-color .18s ease}
+.team-switch:hover{background:#ffffff12;border-color:#ffffff2b}
+.topbar{position:sticky;top:0;z-index:9;background:color-mix(in srgb,var(--surface) 88%,transparent);backdrop-filter:blur(18px);border-bottom-color:var(--line)}
+.crumb{color:var(--muted);font-weight:500}
+.crumb strong{color:var(--ink);font-weight:700}
+.content{padding-top:38px}
+.eyebrow{font-weight:500;color:color-mix(in srgb,var(--club-primary) 34%,var(--muted));letter-spacing:.16em}
+.title-row{margin-bottom:27px;align-items:center}
+.title-row h1{font-size:clamp(27px,2.35vw,34px);letter-spacing:-.055em;line-height:1.08}
+.subtitle{max-width:68ch;line-height:1.6}
+.panel,.fixture-card,.stat-card{border:1px solid color-mix(in srgb,var(--club-primary) 17%,var(--line));background:var(--surface);box-shadow:0 8px 26px #1733220a}
+.panel{border-radius:17px;padding:21px}
+.fixture-card{border-radius:18px;padding:22px;transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+.fixture-card:hover{transform:translateY(-2px);box-shadow:var(--shadow-raised);border-color:color-mix(in srgb,var(--club-primary) 38%,var(--line))}
+.panel-head{gap:12px;margin-bottom:18px}
+.panel-head h2{font-size:15px;letter-spacing:-.025em}
+.stat-card{position:relative;overflow:hidden;border-radius:15px;padding:18px 19px;transition:transform .18s ease,box-shadow .18s ease}
+.stat-card:before{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:color-mix(in srgb,var(--club-primary) 75%,var(--club-secondary));opacity:.85}
+.stat-card:hover{transform:translateY(-2px);box-shadow:var(--shadow-raised)}
+.stat-number{font-size:28px;line-height:1.1}
+.hero{border:1px solid #ffffff12;border-radius:20px;background:radial-gradient(ellipse at 85% 10%,#ffffff15,transparent 38%),linear-gradient(130deg,color-mix(in srgb,var(--club-primary) 28%,#18372b),color-mix(in srgb,var(--club-secondary) 16%,#12241d) 58%,#12241d);box-shadow:0 18px 42px #142b1b18}
+.live-pill{backdrop-filter:blur(8px)}
+.scoreboard{position:relative;overflow:hidden;border:1px solid #ffffff16;border-radius:19px;background:radial-gradient(ellipse at 50% 0,#ffffff12,transparent 56%),linear-gradient(135deg,color-mix(in srgb,var(--club-primary) 26%,#17291e),color-mix(in srgb,var(--club-secondary) 15%,#14251e) 58%,#14251e);box-shadow:0 14px 34px #10271a24}
+.scoreboard:after{content:"";position:absolute;inset:auto -45px -150px auto;width:250px;height:250px;border:1px solid #ffffff12;border-radius:50%;box-shadow:0 0 0 30px #ffffff05,0 0 0 60px #ffffff04;pointer-events:none}
+.scoreboard>*{position:relative;z-index:1}
+.scoreboard-main{padding-top:25px;padding-bottom:22px}
+.score-big{font-size:clamp(34px,4vw,44px);font-weight:800;letter-spacing:-.055em}
+.scoreboard .toprow{letter-spacing:.12em;text-transform:uppercase}
+.btn{min-height:42px;border-radius:11px;font-weight:700;letter-spacing:.005em;box-shadow:0 2px 5px #10251a0a;transition:transform .16s ease,box-shadow .16s ease,background-color .16s ease,border-color .16s ease}
+.btn:hover{transform:translateY(-1px);box-shadow:0 7px 16px #10251a16}
+.btn:active{transform:translateY(0) scale(.985);box-shadow:none}
+.btn-dark{background:linear-gradient(135deg,color-mix(in srgb,var(--club-primary) 24%,var(--deep)),var(--deep));box-shadow:0 5px 13px #10251a20}
+.btn-lime{box-shadow:0 5px 14px color-mix(in srgb,var(--club-primary) 22%,transparent)}
+.btn-light{background:var(--surface);border-color:var(--line)}
+.btn-quiet{background:var(--surface-soft);color:var(--ink)}
+.btn-sm{min-height:36px}
+.field label{display:block;margin-bottom:7px;font-size:10px;font-weight:700;letter-spacing:.08em;color:var(--muted)}
+.field input,.field select,.field textarea,.search,.filter,.event-add input,.event-add select,.settings-stack input,.settings-stack select,.settings-stack textarea{background:var(--surface);color:var(--ink);border:1px solid var(--line);box-shadow:0 1px 2px #18332308;transition:border-color .15s ease,box-shadow .15s ease,background-color .15s ease}
+.field input:hover,.field select:hover,.field textarea:hover,.search:hover,.filter:hover{border-color:color-mix(in srgb,var(--club-primary) 45%,var(--line))}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--focus-ring);outline-offset:2px}
+input::placeholder,textarea::placeholder{color:color-mix(in srgb,var(--muted) 75%,transparent)}
+.tabs{gap:6px;border-bottom-color:var(--line)}
+.tabs button{position:relative;border-radius:9px 9px 0 0;padding:11px 14px;transition:color .15s ease,background-color .15s ease}
+.tabs button:hover{background:var(--surface-soft);color:var(--ink)}
+.tabs button.active{color:var(--ink);border-color:var(--club-primary)}
+.roster th{font-weight:600;letter-spacing:.1em}
+.roster tbody tr{transition:background-color .14s ease}
+.roster tbody tr:hover{background:color-mix(in srgb,var(--club-primary) 5%,var(--surface))}
+.player-face{box-shadow:inset 0 0 0 1px #ffffff75}
+.status{font-weight:600;letter-spacing:.035em}
+.lineup-picker{border:1px solid color-mix(in srgb,var(--club-primary) 25%,var(--line));background:linear-gradient(145deg,var(--surface),color-mix(in srgb,var(--club-primary) 3%,var(--surface)));box-shadow:var(--shadow)}
+.lineup-pick{border-color:var(--line);background:var(--surface-raised);transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease,background-color .16s ease}
+.lineup-pick:hover{transform:translateY(-1px);border-color:color-mix(in srgb,var(--club-primary) 62%,var(--line));box-shadow:0 6px 15px #17332210}
+.lineup-pick.selected{background:color-mix(in srgb,var(--club-primary) 11%,var(--surface));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--club-primary) 32%,transparent)}
+.pitch{box-shadow:0 16px 36px #10251b1c,inset 0 0 0 1px #ffffff24}
+.bench-panel{border:1px solid var(--line);box-shadow:0 8px 24px #14301c0a}
+.bench-row{transition:background-color .15s ease,border-color .15s ease,transform .15s ease}
+.bench-row:hover{transform:translateY(-1px)}
+.mobile-bar{background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-filter:blur(18px);border-top-color:var(--line);box-shadow:0 -8px 24px #10251a0d}
+.mobile-bar button{font-weight:600;transition:color .16s ease,transform .16s ease}
+.mobile-bar button.active{color:color-mix(in srgb,var(--club-primary) 38%,var(--ink));font-weight:800}
+.modal-backdrop{background:#08130dcc;backdrop-filter:blur(5px)}
+.modal,.substitution-modal,.image-preview-modal{border:1px solid color-mix(in srgb,var(--club-primary) 18%,var(--line));box-shadow:0 28px 80px #071c1370}
+.toast{border:1px solid #ffffff18;box-shadow:0 12px 30px #071c1380}
+body.dark-mode .sidebar{background:linear-gradient(180deg,#101f17,#0d1913)}
+body.dark-mode .topbar{background:color-mix(in srgb,#101a15 91%,transparent);border-color:var(--line)}
+body.dark-mode .panel,body.dark-mode .fixture-card,body.dark-mode .stat-card,body.dark-mode .bench-panel{background:var(--surface);border-color:var(--line);box-shadow:0 10px 28px #0002}
+body.dark-mode .lineup-picker{background:linear-gradient(145deg,var(--surface),color-mix(in srgb,var(--club-primary) 5%,var(--surface)))}
+body.dark-mode .lineup-pick{background:var(--surface-raised);color:var(--ink);border-color:var(--line)}
+body.dark-mode .lineup-pick.selected{background:color-mix(in srgb,var(--club-primary) 13%,var(--surface-raised))}
+body.dark-mode .btn-light{background:var(--surface-raised);color:var(--ink);border-color:var(--line)}
+body.dark-mode .btn-quiet{background:var(--surface-soft);color:var(--ink)}
+body.dark-mode .field input,body.dark-mode .field select,body.dark-mode .field textarea,body.dark-mode .search,body.dark-mode .filter,body.dark-mode .event-add input,body.dark-mode .event-add select,body.dark-mode .settings-stack input,body.dark-mode .settings-stack select,body.dark-mode .settings-stack textarea{background:#0c1811;color:var(--ink);border-color:var(--line);box-shadow:none}
+body.dark-mode .roster tbody tr:hover{background:#ffffff08}
+body.dark-mode .mobile-bar{background:color-mix(in srgb,#0e1913 93%,transparent);box-shadow:0 -8px 24px #0003}
+body.dark-mode .modal-backdrop{background:#030905d9}
+@media(max-width:700px){
+  .content{padding-top:24px}
+  .title-row{margin-bottom:21px}
+  .panel{padding:17px}
+  .scoreboard-main{padding-top:20px;padding-bottom:18px}
+  .hero,.scoreboard{border-radius:17px}
+}
+@media(prefers-reduced-motion:reduce){.nav button,.fixture-card,.stat-card,.btn,.lineup-pick,.bench-row,.tabs button{transition:none!important}.nav button:hover,.fixture-card:hover,.stat-card:hover,.btn:hover,.lineup-pick:hover,.bench-row:hover{transform:none}}
+
 </style>
 </head>
 <body>
